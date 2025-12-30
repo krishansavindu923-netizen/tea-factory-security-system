@@ -1,22 +1,71 @@
 const nodemailer = require('nodemailer');
 
-// Gmail SMTP configuration with YOUR credentials
-const emailSender = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: 'krishansavindu923@gmail.com',        // ✅ ඔබේ Gmail
-    pass: 'tzanjlldqfrycjia'                    // ✅ ඔබේ App Password (spaces removed)
-  },
-  tls: {
-    rejectUnauthorized: false
+// Load env defensively (app.js already does this)
+require('dotenv').config();
+
+const getEnv = (key) => {
+  const val = process.env[key];
+  return typeof val === 'string' && val.trim() !== '' ? val.trim() : undefined;
+};
+
+const EMAIL_USER =
+  getEnv('EMAIL_USER') ||
+  getEnv('ALERT_EMAIL_USER') ||
+  getEnv('GMAIL_USER');
+
+const EMAIL_APP_PASSWORD =
+  getEnv('EMAIL_APP_PASSWORD') ||
+  getEnv('ALERT_EMAIL_APP_PASSWORD') ||
+  getEnv('GMAIL_APP_PASSWORD');
+
+const EMAIL_TO_RAW =
+  getEnv('EMAIL_TO') ||
+  getEnv('ALERT_EMAIL_TO');
+
+const EMAIL_TO = EMAIL_TO_RAW
+  ? EMAIL_TO_RAW.split(',').map((s) => s.trim()).filter(Boolean)
+  : [];
+
+const createEmailSender = () => {
+  if (!EMAIL_USER || !EMAIL_APP_PASSWORD) {
+    return null;
   }
-});
+
+  return nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      user: EMAIL_USER,
+      pass: EMAIL_APP_PASSWORD
+    },
+    tls: {
+      rejectUnauthorized: false
+    }
+  });
+};
 
 // Send alert email function
 const sendAlert = async (alertType, message) => {
+  const emailSender = createEmailSender();
+  if (!emailSender) {
+    return {
+      success: false,
+      error:
+        'Email credentials missing. Set EMAIL_USER and EMAIL_APP_PASSWORD (or ALERT_EMAIL_USER/ALERT_EMAIL_APP_PASSWORD).',
+      timestamp: new Date().toISOString()
+    };
+  }
+
+  if (!EMAIL_TO.length) {
+    return {
+      success: false,
+      error: 'No email recipients configured. Set EMAIL_TO (comma-separated) or ALERT_EMAIL_TO.',
+      timestamp: new Date().toISOString()
+    };
+  }
+
   const mailOptions = {
-    from: 'krishansavindu923@gmail.com',
-    to: 'krishansavindu923@gmail.com',           // ඔබේ phone email
+    from: EMAIL_USER,
+    to: EMAIL_TO,
     subject: `🚨 Tea Factory Alert: ${alertType}`,
     priority: 'high',
     headers: {
@@ -72,7 +121,6 @@ const sendAlert = async (alertType, message) => {
     
     console.log('✅ Alert email sent successfully!');
     console.log(`📬 Message ID: ${info.messageId}`);
-    console.log(`📧 Recipient: krishansavindu923@gmail.com`);
     console.log(`🕐 Sent at: ${new Date().toLocaleString()}`);
     
     return {

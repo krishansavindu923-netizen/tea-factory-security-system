@@ -529,7 +529,7 @@ Success: ${result.successCount}/${result.totalPlatforms} platforms`;
                 color: 'rgba(255,255,255,0.9)',
                 fontWeight: 'bold'
               }}>
-                🆓 100% FREE: 📧 Email + 📱 SMS + 💚 WhatsApp Alerts to krishansavindu923@gmail.com
+                🆓 100% FREE: 📧 Email + 📱 SMS + 💚 WhatsApp Alerts (recipient configured on server)
               </Typography>
             </CardContent>
           </Card>

@@ -2,6 +2,10 @@ const express = require('express');
 const cors = require('cors');
 const mysql = require('mysql2');
 const app = express();
+// Legacy server entrypoint.
+// NOTE: The main backend entry is `app.js` (see package.json "start").
+// This file is kept only for reference; credentials must NOT be hardcoded.
+require('dotenv').config();
 // --- Socket.io setup --- //
 const http = require('http').createServer(app);
 const { Server } = require('socket.io');
@@ -13,7 +17,7 @@ io.on('connection', (socket) => {
   socket.on('disconnect', () => console.log('🔕 Browser disconnected'));
 });
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
 
 app.use(cors({
   origin: ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:3002'],
@@ -23,10 +27,10 @@ app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
 const db = mysql.createConnection({
-  host: 'localhost',
-  user: 'root',
-  password: 'Sanju2001@', // Your MySQL password
-  database: 'tea_factory_db'
+  host: process.env.DB_HOST || 'localhost',
+  user: process.env.DB_USER || 'root',
+  password: process.env.DB_PASSWORD || '',
+  database: process.env.DB_DATABASE || 'tea_factory_db'
 });
 db.connect((err) => {
   if (err) {
